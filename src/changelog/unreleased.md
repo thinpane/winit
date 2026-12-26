@@ -39,3 +39,8 @@ The migration guide could reference other migration examples in the current
 changelog entry.
 
 ## Unreleased
+
+### Changed
+
+- On Windows, scrolling with a precision touchpad now sends `MouseScrollDelta::PixelDelta`, with a
+  `TouchPhase` that tells when it starts and ends.

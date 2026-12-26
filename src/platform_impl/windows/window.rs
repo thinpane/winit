@@ -1,8 +1,9 @@
 #![cfg(windows_platform)]
 
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::ffi::c_void;
 use std::mem::{self, MaybeUninit};
+use std::rc::Rc;
 use std::sync::mpsc::channel;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::{io, panic, ptr};
@@ -64,6 +65,7 @@ use crate::platform_impl::platform::icon::{self, IconType, WinCursor};
 use crate::platform_impl::platform::ime::ImeContext;
 use crate::platform_impl::platform::keyboard::KeyEventBuilder;
 use crate::platform_impl::platform::monitor::{self, MonitorHandle};
+use crate::platform_impl::platform::touchpad::Touchpad;
 use crate::platform_impl::platform::window_state::{
     CursorFlags, SavedWindow, WindowFlags, WindowState,
 };
@@ -1197,11 +1199,22 @@ impl InitData<'_> {
             None
         };
 
+        let touchpad_runner = self.event_loop.runner_shared.clone();
+        let touchpad = Touchpad::new(
+            win.window,
+            Box::new(move |event| {
+                if let Ok(e) = event.map_nonuser_event() {
+                    touchpad_runner.send_event(e)
+                }
+            }),
+        );
+
         event_loop::WindowData {
             window_state: win.window_state.clone(),
             event_loop_runner: self.event_loop.runner_shared.clone(),
             key_event_builder: KeyEventBuilder::default(),
             _file_drop_handler: file_drop_handler,
+            touchpad: RefCell::new(touchpad.map(Rc::new)),
             userdata_removed: Cell::new(false),
             recurse_depth: Cell::new(0),
         }
