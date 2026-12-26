@@ -313,7 +313,8 @@ pub enum WindowEvent {
         /// ## Platform-specific
         ///
         /// - **macOS / Wayland:** Reported.
-        /// - **Windows / X11 / Web / Orbital / iOS / Android:** Always [`ScrollSource::Unknown`].
+        /// - **Windows:** Only [`ScrollSource::Finger`] is reported, for precision touchpads.
+        /// - **X11 / Web / Orbital / iOS / Android:** Always [`ScrollSource::Unknown`].
         source: ScrollSource,
     },
 

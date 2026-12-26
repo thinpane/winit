@@ -1,5 +1,5 @@
 use std::borrow::Cow;
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::ffi::c_void;
 use std::mem::{self, MaybeUninit};
 use std::rc::Rc;
@@ -73,6 +73,7 @@ use crate::icon::{IconType, WinCursor};
 use crate::ime::ImeContext;
 use crate::keyboard::KeyEventBuilder;
 use crate::monitor::MonitorHandle;
+use crate::touchpad::Touchpad;
 use crate::window_state::{CursorFlags, SavedWindow, WindowFlags, WindowState};
 use crate::{
     BackdropType, Color, CornerPreference, SelectedCursor, WinIcon, WindowAttributesWindows,
@@ -1582,11 +1583,18 @@ impl InitData<'_> {
             None
         };
 
+        let touchpad_runner = self.runner.clone();
+        let touchpad = Touchpad::new(
+            win.window.hwnd(),
+            Box::new(move |event| touchpad_runner.send_event(event)),
+        );
+
         event_loop::WindowData {
             window_state: win.window_state.clone(),
             event_loop_runner: self.runner.clone(),
             key_event_builder: KeyEventBuilder::default(),
             _file_drop_handler: file_drop_handler,
+            touchpad: RefCell::new(touchpad.map(Rc::new)),
             userdata_removed: Cell::new(false),
             recurse_depth: Cell::new(0),
             last_tablet_down_button_state: Cell::new(0),

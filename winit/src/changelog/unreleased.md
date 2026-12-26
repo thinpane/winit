@@ -48,3 +48,8 @@ changelog entry.
 
 - On Wayland, add `WindowExtWayland::set_content_margin`, `WindowExtWayland::tiled_edges` and `WindowExtWayland::set_input_region`.
 - On Wayland, add `WindowAttributesWayland::with_client_side_decorations`.
+
+### Changed
+
+- On Windows, scrolling with a precision touchpad now sends `MouseScrollDelta::PixelDelta`, with a
+  `TouchPhase` that tells when it starts and ends, and `ScrollSource::Finger`.
