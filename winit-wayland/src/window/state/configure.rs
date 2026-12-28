@@ -114,6 +114,12 @@ impl WindowState {
             frame.update_state(configure.state);
 
             match configure.new_size {
+                // A hidden frame is like no frame at all. The app decorates itself,
+                // so the configure sizes its content and the surface adds the
+                // margin back.
+                (Some(width), Some(height)) if frame.is_hidden() => {
+                    (self.content_to_surface(width.get(), height.get()), false)
+                },
                 (Some(width), Some(height)) => {
                     let (width, height) = frame.subtract_borders(width, height);
                     let width = width.map(|w| w.get()).unwrap_or(1);
@@ -125,7 +131,9 @@ impl WindowState {
             }
         } else {
             match configure.new_size {
-                (Some(width), Some(height)) => ((width.get(), height.get()).into(), false),
+                (Some(width), Some(height)) => {
+                    (self.content_to_surface(width.get(), height.get()), false)
+                },
                 _ if stateless => (self.stateless_size, true),
                 _ => (self.size, true),
             }

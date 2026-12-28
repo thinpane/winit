@@ -150,7 +150,10 @@ impl WindowState {
     /// This is required for example when creating a popup, because as parent a xdg_surface must be
     /// passed but the frame is only a wl_surface
     pub fn content_surface_origin(&self) -> dpi::LogicalPosition<i32> {
-        self.frame.as_ref().map(|frame| frame.location().into()).unwrap_or_else(|| (0, 0).into())
+        match self.frame.as_ref().filter(|frame| !frame.is_hidden()) {
+            Some(frame) => frame.location().into(),
+            None => self.content_geometry().0.into(),
+        }
     }
 
     /// Refresh the decorations frame if it's present returning whether the client should redraw.

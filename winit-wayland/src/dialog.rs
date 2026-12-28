@@ -20,7 +20,7 @@ use crate::{NonNull, c_void};
 
 #[derive(Debug)]
 pub struct Dialog {
-    common: WindowCommon,
+    pub(crate) common: WindowCommon,
 }
 
 impl Dialog {

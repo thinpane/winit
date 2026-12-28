@@ -43,3 +43,7 @@ changelog entry.
 - Bump MSRV from `1.86` to `1.88`.
 
 ## Unreleased
+
+### Added
+
+- On Wayland, add `WindowExtWayland::set_content_margin` and `WindowExtWayland::tiled_edges`.

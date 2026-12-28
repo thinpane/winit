@@ -16,6 +16,7 @@ use winit_core::window::{
     UserAttentionType, WindowId, WindowLevel,
 };
 
+use crate::TiledEdges;
 use crate::window::Handles;
 use crate::window::state::WindowState;
 
@@ -162,6 +163,46 @@ impl WindowCommon {
     #[inline]
     pub(crate) fn set_decorations(&self, decorate: bool) {
         self.state.lock().unwrap().set_decorate(decorate)
+    }
+
+    /// Sets the app's content margin. See the same method on `WindowState`
+    /// for details.
+    /// A margin change resizes the window from the app's thread and no configure
+    /// follows it, so the new surface size is relayed to the app as a `SurfaceResized`,
+    /// like a compositor resize would be. Without it the app would keep rendering
+    /// at the old size while the compositor stretches its framebuffer into the
+    /// new one.
+    ///
+    /// Only meaningful for a top-level surface.
+    pub(crate) fn set_content_margin(&self, left: u32, top: u32, right: u32, bottom: u32) {
+        let new_size = {
+            let mut state = self.state.lock().unwrap();
+            state
+                .set_content_margin(left, top, right, bottom)
+                .then(|| state.surface_size_physical())
+        };
+        if let Some(new_size) = new_size {
+            self.handles.push_window_event(WindowEvent::SurfaceResized(new_size), self.window_id);
+            self.request_redraw();
+        }
+    }
+
+    /// Which of the window's edges the compositor tiled against something, from
+    /// the `tiled_*` states of the last xdg configure. Client-side decorations
+    /// use this to drop the shadow along the tiled edges while keeping resize
+    /// handles on the rest.
+    pub(crate) fn tiled_edges(&self) -> TiledEdges {
+        self.state
+            .lock()
+            .unwrap()
+            .last_toplevel_configure()
+            .map(|configure| TiledEdges {
+                left: configure.is_tiled_left(),
+                right: configure.is_tiled_right(),
+                top: configure.is_tiled_top(),
+                bottom: configure.is_tiled_bottom(),
+            })
+            .unwrap_or_default()
     }
 
     /// Only meaningful for a top-level surface.
