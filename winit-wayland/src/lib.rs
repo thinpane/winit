@@ -191,11 +191,23 @@ pub(crate) struct ApplicationName {
 }
 
 /// Window attributes methods specific to Wayland.
-#[derive(Debug, Default, Clone)]
+#[derive(Debug, Clone)]
 pub struct WindowAttributesWayland {
     pub(crate) name: Option<ApplicationName>,
     pub(crate) activation_token: Option<ActivationToken>,
     pub(crate) prefer_csd: bool,
+    pub(crate) client_side_decorations: bool,
+}
+
+impl Default for WindowAttributesWayland {
+    fn default() -> Self {
+        Self {
+            name: None,
+            activation_token: None,
+            prefer_csd: false,
+            client_side_decorations: true,
+        }
+    }
 }
 
 impl WindowAttributesWayland {
@@ -232,6 +244,21 @@ impl WindowAttributesWayland {
     #[inline]
     pub fn with_prefer_csd(mut self, prefer_csd: bool) -> Self {
         self.prefer_csd = prefer_csd;
+        self
+    }
+
+    /// Sets whether winit draws decorations itself when the compositor doesn't.
+    ///
+    /// Without them, [`Window::is_decorated`] says whether the compositor does, so that the app can
+    /// draw its own otherwise. It's known once the window has been created, and may change with
+    /// any redraw.
+    ///
+    /// The default is `true`.
+    ///
+    /// [`Window::is_decorated`]: CoreWindow::is_decorated
+    #[inline]
+    pub fn with_client_side_decorations(mut self, client_side_decorations: bool) -> Self {
+        self.client_side_decorations = client_side_decorations;
         self
     }
 }

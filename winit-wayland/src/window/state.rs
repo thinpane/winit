@@ -174,6 +174,9 @@ pub struct WindowState {
     /// Whether the CSD fail to create, so we don't try to create them on each iteration.
     csd_fails: bool,
 
+    /// Whether we draw decorations when the compositor doesn't.
+    client_side_decorations: bool,
+
     /// Whether we should decorate the frame.
     decorate: bool,
 
@@ -271,6 +274,7 @@ impl WindowState {
             compositor,
             handle,
             csd_fails: false,
+            client_side_decorations: true,
             cursor_grab_mode: GrabState::new(),
             selected_cursor: Default::default(),
             cursor_visible: true,

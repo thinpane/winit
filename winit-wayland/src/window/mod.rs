@@ -241,12 +241,16 @@ impl Window {
         let parent_state = parent.as_ref().map(|parent| parent.state.clone());
 
         let size: Size = attributes.surface_size.unwrap_or(LogicalSize::new(800., 600.).into());
-        let WindowAttributesWayland { name: app_name, activation_token, prefer_csd, .. } =
-            *attributes
-                .platform
-                .take()
-                .and_then(|p| p.cast::<WindowAttributesWayland>().ok())
-                .unwrap_or_default();
+        let WindowAttributesWayland {
+            name: app_name,
+            activation_token,
+            prefer_csd,
+            client_side_decorations,
+        } = *attributes
+            .platform
+            .take()
+            .and_then(|p| p.cast::<WindowAttributesWayland>().ok())
+            .unwrap_or_default();
 
         let mut window_state = WindowState::new(
             event_loop_window_target,
@@ -269,6 +273,9 @@ impl Window {
 
         // Set the decorations hint.
         window_state.set_decorate(attributes.decorations);
+        if !client_side_decorations {
+            window_state.disable_client_side_decorations();
+        }
 
         // Set the window title.
         window_state.set_title(attributes.title);

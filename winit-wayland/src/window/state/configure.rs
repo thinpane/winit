@@ -79,6 +79,7 @@ impl WindowState {
             configure.decoration_mode == DecorationMode::Client
                 && self.frame.is_none()
                 && !self.csd_fails
+                && self.client_side_decorations
         }) {
             match WinitFrame::new(
                 &self.window,

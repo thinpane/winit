@@ -138,12 +138,18 @@ impl WindowState {
                 if let Some(frame) = csd.then_some(self.frame.as_ref()).flatten() {
                     !frame.is_hidden()
                 } else {
-                    // Server side decorations.
-                    true
+                    // Server side decorations, unless the app draws them itself.
+                    !csd || self.client_side_decorations
                 }
             },
             WindowType::Popup { .. } => false, // Popup window does not have any decoration
         }
+    }
+
+    /// Never draw decorations. Has to be called before the initial configure.
+    #[inline]
+    pub fn disable_client_side_decorations(&mut self) {
+        self.client_side_decorations = false;
     }
 
     /// Get the origin of the content surface by considering the client side decoration if available
