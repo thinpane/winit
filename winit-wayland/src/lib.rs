@@ -22,7 +22,7 @@ use std::ffi::c_void;
 use std::hash::BuildHasher;
 use std::ptr::NonNull;
 
-use dpi::{LogicalSize, PhysicalSize};
+use dpi::{LogicalPosition, LogicalSize, PhysicalSize};
 use sctk::reexports::client::Proxy;
 use sctk::reexports::client::backend::ObjectId;
 use sctk::reexports::client::protocol::wl_surface::WlSurface;
@@ -137,6 +137,15 @@ pub trait WindowExtWayland {
     ///
     /// A no-op on X11.
     fn set_content_margin(&self, left: u32, top: u32, right: u32, bottom: u32);
+
+    /// Sets the part of the window's surface that takes the mouse and touches, in logical points.
+    /// Elsewhere, like in a shadow, they go to what's behind the window. [`None`] is all of it.
+    ///
+    /// It replaces what [`Window::set_cursor_hittest`] did, takes effect with the next frame, and
+    /// doesn't follow the window's size. A no-op on X11.
+    ///
+    /// [`Window::set_cursor_hittest`]: CoreWindow::set_cursor_hittest
+    fn set_input_region(&self, region: Option<(LogicalPosition<i32>, LogicalSize<i32>)>);
 }
 
 impl WindowExtWayland for dyn CoreWindow + '_ {
@@ -162,6 +171,15 @@ impl WindowExtWayland for dyn CoreWindow + '_ {
             window.common.set_content_margin(left, top, right, bottom);
         } else if let Some(dialog) = self.cast_ref::<Dialog>() {
             dialog.common.set_content_margin(left, top, right, bottom);
+        }
+    }
+
+    #[inline]
+    fn set_input_region(&self, region: Option<(LogicalPosition<i32>, LogicalSize<i32>)>) {
+        if let Some(window) = self.cast_ref::<Window>() {
+            window.common.set_input_region(region);
+        } else if let Some(dialog) = self.cast_ref::<Dialog>() {
+            dialog.common.set_input_region(region);
         }
     }
 }

@@ -3,7 +3,7 @@ use std::ptr::NonNull;
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 
-use dpi::{PhysicalInsets, PhysicalSize, Position, Size};
+use dpi::{LogicalPosition, LogicalSize, PhysicalInsets, PhysicalSize, Position, Size};
 use sctk::shell::WaylandSurface;
 use wayland_client::Proxy;
 use wayland_client::protocol::wl_display::WlDisplay;
@@ -327,6 +327,13 @@ impl WindowCommon {
 
     pub(crate) fn set_cursor_hittest(&self, hittest: bool) -> Result<(), RequestError> {
         self.handles.set_cursor_hittest(self.state.lock().unwrap().window.wl_surface(), hittest)
+    }
+
+    pub(crate) fn set_input_region(
+        &self,
+        region: Option<(LogicalPosition<i32>, LogicalSize<i32>)>,
+    ) {
+        self.handles.set_input_region(self.state.lock().unwrap().window.wl_surface(), region);
     }
 
     pub(crate) fn current_monitor(&self) -> Option<CoreMonitorHandle> {

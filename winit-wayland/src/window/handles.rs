@@ -1,6 +1,7 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
+use dpi::{LogicalPosition, LogicalSize};
 use sctk::compositor::{CompositorState, Region};
 use sctk::reexports::client::QueueHandle;
 use sctk::reexports::client::protocol::wl_surface::WlSurface;
@@ -117,6 +118,24 @@ impl Handles {
             region.add(0, 0, 0, 0);
             surface.set_input_region(Some(region.wl_region()));
             Ok(())
+        }
+    }
+
+    pub(crate) fn set_input_region(
+        &self,
+        surface: &WlSurface,
+        region: Option<(LogicalPosition<i32>, LogicalSize<i32>)>,
+    ) {
+        let Some((position, size)) = region else {
+            surface.set_input_region(None);
+            return;
+        };
+        match Region::new(&*self.compositor) {
+            Ok(region) => {
+                region.add(position.x, position.y, size.width, size.height);
+                surface.set_input_region(Some(region.wl_region()));
+            },
+            Err(err) => warn!("Failed to set the input region: {err}"),
         }
     }
 }

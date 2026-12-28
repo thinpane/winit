@@ -190,7 +190,7 @@ pub struct WindowState {
     /// the content, not a shadow margin drawn in the rest of the surface.
     content_margin: (u32, u32, u32, u32),
 
-    /// The size of the window when no states were applied to it. The primary use for it
+    /// The size of the content when no states were applied to the window. The primary use for it
     /// is to fallback to original window size, before it was maximized, if the compositor
     /// sends `None` for the new size in the configure.
     stateless_size: LogicalSize<u32>,
@@ -526,7 +526,7 @@ impl WindowState {
             &mut self.window
             && let Some(true) = last_configure.as_ref().map(Self::is_stateless)
         {
-            self.stateless_size = surface_size;
+            self.stateless_size = self.content_geometry().1;
         }
 
         // Update the inner frame. A hidden frame is like no frame at all, since
@@ -579,6 +579,12 @@ impl WindowState {
                 self.size.height.saturating_sub(top.saturating_add(bottom)),
             ),
         )
+    }
+
+    /// The surface size for the content to be as large as when no states were applied. The
+    /// margin may have changed since then.
+    fn stateless_surface_size(&self) -> LogicalSize<u32> {
+        self.content_to_surface(self.stateless_size.width, self.stateless_size.height)
     }
 
     /// The surface size making the content the given size. Compositors size

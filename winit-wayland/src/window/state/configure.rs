@@ -126,7 +126,7 @@ impl WindowState {
                     let height = height.map(|h| h.get()).unwrap_or(1);
                     ((width, height).into(), false)
                 },
-                (..) if stateless => (self.stateless_size, true),
+                (..) if stateless => (self.stateless_surface_size(), true),
                 _ => (self.size, true),
             }
         } else {
@@ -134,7 +134,7 @@ impl WindowState {
                 (Some(width), Some(height)) => {
                     (self.content_to_surface(width.get(), height.get()), false)
                 },
-                _ if stateless => (self.stateless_size, true),
+                _ if stateless => (self.stateless_surface_size(), true),
                 _ => (self.size, true),
             }
         };

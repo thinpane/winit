@@ -46,4 +46,4 @@ changelog entry.
 
 ### Added
 
-- On Wayland, add `WindowExtWayland::set_content_margin` and `WindowExtWayland::tiled_edges`.
+- On Wayland, add `WindowExtWayland::set_content_margin`, `WindowExtWayland::tiled_edges` and `WindowExtWayland::set_input_region`.
