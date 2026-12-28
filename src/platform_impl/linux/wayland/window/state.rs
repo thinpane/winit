@@ -121,6 +121,9 @@ pub struct WindowState {
     /// Whether the CSD fail to create, so we don't try to create them on each iteration.
     csd_fails: bool,
 
+    /// Whether we draw decorations when the compositor doesn't.
+    client_side_decorations: bool,
+
     /// Whether we should decorate the frame.
     decorate: bool,
 
@@ -194,6 +197,7 @@ impl WindowState {
             compositor,
             connection,
             csd_fails: false,
+            client_side_decorations: true,
             cursor_grab_mode: GrabState::new(),
             selected_cursor: Default::default(),
             cursor_visible: true,
@@ -285,6 +289,7 @@ impl WindowState {
             configure.decoration_mode == DecorationMode::Client
                 && self.frame.is_none()
                 && !self.csd_fails
+                && self.client_side_decorations
         }) {
             match WinitFrame::new(
                 &self.window,
@@ -615,9 +620,15 @@ impl WindowState {
         if let Some(frame) = csd.then_some(self.frame.as_ref()).flatten() {
             !frame.is_hidden()
         } else {
-            // Server side decorations.
-            true
+            // Server side decorations, unless the app draws them itself.
+            !csd || self.client_side_decorations
         }
+    }
+
+    /// Never draw decorations. Has to be called before the initial configure.
+    #[inline]
+    pub fn disable_client_side_decorations(&mut self) {
+        self.client_side_decorations = false;
     }
 
     /// Get the outer size of the window.

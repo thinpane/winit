@@ -123,6 +123,9 @@ impl Window {
 
         // Set the decorations hint.
         window_state.set_decorate(attributes.decorations);
+        if !attributes.platform_specific.client_side_decorations {
+            window_state.disable_client_side_decorations();
+        }
 
         // Set the app_id.
         if let Some(name) = attributes.platform_specific.name.map(|name| name.general) {

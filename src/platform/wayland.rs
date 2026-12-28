@@ -195,6 +195,15 @@ pub trait WindowAttributesExtWayland {
     /// For details about application ID conventions, see the
     /// [Desktop Entry Spec](https://specifications.freedesktop.org/desktop-entry-spec/desktop-entry-spec-latest.html#desktop-file-id)
     fn with_name(self, general: impl Into<String>, instance: impl Into<String>) -> Self;
+
+    /// Sets whether winit draws decorations itself when the compositor doesn't.
+    ///
+    /// Without them, [`Window::is_decorated`] says whether the compositor does, so that the app can
+    /// draw its own otherwise. It's known once the window has been created, and may change with
+    /// any redraw.
+    ///
+    /// The default is `true`.
+    fn with_client_side_decorations(self, client_side_decorations: bool) -> Self;
 }
 
 impl WindowAttributesExtWayland for WindowAttributes {
@@ -202,6 +211,12 @@ impl WindowAttributesExtWayland for WindowAttributes {
     fn with_name(mut self, general: impl Into<String>, instance: impl Into<String>) -> Self {
         self.platform_specific.name =
             Some(crate::platform_impl::ApplicationName::new(general.into(), instance.into()));
+        self
+    }
+
+    #[inline]
+    fn with_client_side_decorations(mut self, client_side_decorations: bool) -> Self {
+        self.platform_specific.client_side_decorations = client_side_decorations;
         self
     }
 }

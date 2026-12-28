@@ -73,6 +73,8 @@ impl ApplicationName {
 pub struct PlatformSpecificWindowAttributes {
     pub name: Option<ApplicationName>,
     pub activation_token: Option<ActivationToken>,
+    #[cfg(wayland_platform)]
+    pub client_side_decorations: bool,
     #[cfg(x11_platform)]
     pub x11: X11WindowAttributes,
 }
@@ -90,12 +92,13 @@ pub struct X11WindowAttributes {
     pub embed_window: Option<x11rb::protocol::xproto::Window>,
 }
 
-#[cfg_attr(not(x11_platform), allow(clippy::derivable_impls))]
 impl Default for PlatformSpecificWindowAttributes {
     fn default() -> Self {
         Self {
             name: None,
             activation_token: None,
+            #[cfg(wayland_platform)]
+            client_side_decorations: true,
             #[cfg(x11_platform)]
             x11: X11WindowAttributes {
                 visual_id: None,
