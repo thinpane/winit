@@ -17,6 +17,7 @@
 use std::ffi::c_void;
 use std::ptr::NonNull;
 
+use crate::dpi::{LogicalPosition, LogicalSize};
 use crate::event_loop::{ActiveEventLoop, EventLoop, EventLoopBuilder};
 use crate::monitor::MonitorHandle;
 use crate::window::{Window, WindowAttributes};
@@ -127,6 +128,13 @@ pub trait WindowExtWayland {
     ///
     /// A no-op on X11.
     fn set_content_margin(&self, left: u32, top: u32, right: u32, bottom: u32);
+
+    /// Sets the part of the window's surface that takes the mouse and touches, in logical points.
+    /// Elsewhere, like in a shadow, they go to what's behind the window. [`None`] is all of it.
+    ///
+    /// It replaces what [`Window::set_cursor_hittest`] did, takes effect with the next frame, and
+    /// doesn't follow the window's size. A no-op on X11.
+    fn set_input_region(&self, region: Option<(LogicalPosition<i32>, LogicalSize<i32>)>);
 }
 
 impl WindowExtWayland for Window {
@@ -162,6 +170,17 @@ impl WindowExtWayland for Window {
             crate::platform_impl::Window::Wayland(window) => {
                 window.set_content_margin(left, top, right, bottom)
             },
+        }
+    }
+
+    #[inline]
+    fn set_input_region(&self, region: Option<(LogicalPosition<i32>, LogicalSize<i32>)>) {
+        #[allow(clippy::single_match)]
+        match &self.window {
+            #[cfg(x11_platform)]
+            crate::platform_impl::Window::X(_) => (),
+            #[cfg(wayland_platform)]
+            crate::platform_impl::Window::Wayland(window) => window.set_input_region(region),
         }
     }
 }

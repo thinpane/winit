@@ -16,7 +16,7 @@ use sctk::shell::WaylandSurface;
 
 use tracing::warn;
 
-use crate::dpi::{LogicalSize, PhysicalPosition, PhysicalSize, Position, Size};
+use crate::dpi::{LogicalPosition, LogicalSize, PhysicalPosition, PhysicalSize, Position, Size};
 use crate::error::{ExternalError, NotSupportedError, OsError as RootOsError};
 use crate::event::{Ime, WindowEvent};
 use crate::event_loop::AsyncRequestSerial;
@@ -637,6 +637,21 @@ impl Window {
             region.add(0, 0, 0, 0);
             surface.set_input_region(Some(region.wl_region()));
             Ok(())
+        }
+    }
+
+    pub fn set_input_region(&self, region: Option<(LogicalPosition<i32>, LogicalSize<i32>)>) {
+        let surface = self.window.wl_surface();
+        let Some((position, size)) = region else {
+            surface.set_input_region(None);
+            return;
+        };
+        match Region::new(&*self.compositor) {
+            Ok(region) => {
+                region.add(position.x, position.y, size.width, size.height);
+                surface.set_input_region(Some(region.wl_region()));
+            },
+            Err(err) => warn!("Failed to set the input region: {err}"),
         }
     }
 
