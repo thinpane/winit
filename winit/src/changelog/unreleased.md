@@ -53,3 +53,7 @@ changelog entry.
 
 - On Windows, scrolling with a precision touchpad now sends `MouseScrollDelta::PixelDelta`, with a
   `TouchPhase` that tells when it starts and ends, and `ScrollSource::Finger`.
+
+### Fixed
+
+- On Wayland, fix setting the clipboard and the primary selection failing when the only input so far was touch.

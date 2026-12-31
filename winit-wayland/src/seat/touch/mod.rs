@@ -44,6 +44,8 @@ impl TouchHandler for WinitState {
             },
         };
 
+        seat_state.latest_input_serial.set(Some(serial));
+
         // Update the state of the point.
         let location = LogicalPosition::<f64>::from(position);
         // Only update primary finger once we don't have any touch.
